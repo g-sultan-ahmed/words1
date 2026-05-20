@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocabulary Cards</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f3ede1;
+  --card-bg: #ffffff;
+  --text-primary: #1a1a1a;
+  --text-secondary: #6b6b6b;
+  --text-muted: #aaaaaa;
+  --border: rgba(0,0,0,0.09);
+  --border-hover: rgba(0,0,0,0.18);
+  --btn-bg: #1a1a1a;
+  --btn-text: #ffffff;
+  --btn-hover: #333;
+  --tag-bg: #e8dfd0;
+  --tag-text: #7a5c3a;
+  --bar-bg: #1a1a1a;
+  --bar-text: #ffffff;
+  --thumb-bg: #f3ede1;
+  --thumb-text: #1a1a1a;
+  --curtain-color: #0e0e0e;
+  --shadow: 0 4px 32px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04);
+  --marquee-bg: #1a1a1a;
+  --marquee-text: #f3ede1;
+  --marquee-fade: #1a1a1a;
+}
+
+body.dark {
+  --bg: #0e0e0e;
+  --card-bg: #1a1a1a;
+  --text-primary: #dfd8c6;
+  --text-secondary: #9a9389;
+  --text-muted: #555048;
+  --border: rgba(255,255,255,0.08);
+  --border-hover: rgba(255,255,255,0.16);
+  --btn-bg: #dfd8c6;
+  --btn-text: #1a1a1a;
+  --btn-hover: #ccc5b3;
+  --tag-bg: #2a2520;
+  --tag-text: #c9a97a;
+  --bar-bg: #dfd8c6;
+  --bar-text: #1a1a1a;
+  --thumb-bg: #0e0e0e;
+  --thumb-text: #dfd8c6;
+  --curtain-color: #f3ede1;
+  --shadow: 0 4px 32px rgba(0,0,0,0.5);
+  --marquee-bg: #dfd8c6;
+  --marquee-text: #1a1a1a;
+  --marquee-fade: #dfd8c6;
+}
+
+html, body {
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  transition: background 0.35s ease, color 0.35s ease;
+  overflow-x: hidden;
+}
+
+/* ── Curtain overlay ── */
+#curtain {
+  position: fixed;
+  inset: 0;
+  background: var(--curtain-color);
+  transform-origin: top;
+  transform: scaleY(0);
+  z-index: 9997;
+  pointer-events: none;
+  will-change: transform;
+}
+#curtain.falling {
+  animation: curtainFall 550ms cubic-bezier(0.76,0,0.24,1) forwards;
+}
+#curtain.rising {
+  animation: curtainRise 550ms cubic-bezier(0.76,0,0.24,1) forwards;
+}
+@keyframes curtainFall {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+@keyframes curtainRise {
+  from { transform: scaleY(1) translateY(0); transform-origin: bottom; }
+  to   { transform: scaleY(0) translateY(0); transform-origin: bottom; }
+}
+
+/* ── Top bar ── */
+#topbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 48px;
+  background: var(--bar-bg);
+  color: var(--bar-text);
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  transition: background 0.35s ease, color 0.35s ease;
+}
+
+.bar-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* ── Theme toggle button ── */
+#themeBtn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--thumb-bg);
+  color: var(--thumb-text);
+  box-shadow: 0 0 0 1.5px rgba(255,255,255,0.15);
+  position: relative;
+  bottom: -17px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  transition: background 0.35s ease, color 0.35s ease, transform 0.15s ease, box-shadow 0.35s ease;
+}
+body.dark #themeBtn { box-shadow: 0 0 0 1.5px rgba(0,0,0,0.25); }
+#themeBtn:hover { transform: translateX(-50%) scale(1.1); }
+#themeBtn:active { transform: translateX(-50%) scale(0.95); }
+#themeBtn svg { width: 15px; height: 15px; pointer-events: none; }
+
+/* ── Perspective Marquee ── */
+#marquee-wrap {
+  width: 100%;
+  height: 72px;
+  background: var(--marquee-bg);
+  overflow: hidden;
+  position: relative;
+  margin-top: 48px;
+  perspective: 900px;
+  transition: background 0.35s ease;
+  display: flex;
+  align-items: center;
+}
+#marquee-inner {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  transform: rotateX(6deg) rotateY(-18deg);
+  transform-style: preserve-3d;
+}
+#marquee-track {
+  display: flex;
+  white-space: nowrap;
+  animation: marqueeScroll 28s linear infinite;
+  gap: 0;
+}
+.marquee-item {
+  display: inline-block;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--marquee-text);
+  letter-spacing: -0.03em;
+  padding-right: 48px;
+  opacity: 0.85;
+  transition: color 0.35s ease;
+}
+@keyframes marqueeScroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.marquee-fade-l, .marquee-fade-r {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 120px;
+  z-index: 2;
+  pointer-events: none;
+}
+.marquee-fade-l {
+  left: 0;
+  background: linear-gradient(90deg, var(--marquee-bg) 0%, transparent 100%);
+}
+.marquee-fade-r {
+  right: 0;
+  background: linear-gradient(270deg, var(--marquee-bg) 0%, transparent 100%);
+}
+
+/* ── Main layout ── */
+#main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 36px 20px 64px;
+  min-height: calc(100vh - 120px);
+}
+
+/* ── Progress ── */
+.progress-row {
+  width: 100%;
+  max-width: 600px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.progress-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.progress-counter {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.progress-track {
+  width: 100%;
+  max-width: 600px;
+  height: 2px;
+  background: var(--border);
+  border-radius: 99px;
+  margin-bottom: 28px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--text-primary);
+  border-radius: 99px;
+  transition: width 0.55s cubic-bezier(0.4,0,0.2,1), background 0.35s ease;
+}
+
+/* ── Card ── */
+.card {
+  width: 100%;
+  max-width: 600px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  padding: 44px 52px 40px;
+  position: relative;
+  transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+.card-anim {
+  animation: cardIn 0.38s cubic-bezier(0.4,0,0.2,1);
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.word-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tag-text);
+  background: var(--tag-bg);
+  padding: 5px 14px;
+  border-radius: 99px;
+  margin-bottom: 18px;
+  transition: background 0.35s ease, color 0.35s ease;
+}
+
+/* ── Wave title ── */
+.word-title {
+  font-size: clamp(30px, 5.5vw, 50px);
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+  cursor: default;
+  user-select: none;
+  display: block;
+}
+.word-title .wl {
+  display: inline-block;
+  transition: transform 0.18s ease, color 0.18s ease;
+}
+.word-title.waving .wl {
+  animation: waveChar 0.5s ease forwards;
+}
+@keyframes waveChar {
+  0%   { transform: translateY(0); }
+  35%  { transform: translateY(-7px); }
+  65%  { transform: translateY(2px); }
+  100% { transform: translateY(0); }
+}
+
+/* ── Pronunciation ── */
+.pronunciation-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 32px;
+}
+.phonetic {
+  font-size: 15px;
+  color: var(--text-secondary);
+  font-style: italic;
+  letter-spacing: 0.01em;
+  transition: color 0.35s ease;
+}
+
+/* ── Scramble text ── */
+.scramble-phonetic {
+  font-family: monospace;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+
+.speak-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--border-hover);
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  transition: background 0.15s, transform 0.1s, border-color 0.35s ease;
+  flex-shrink: 0;
+}
+.speak-btn:hover { background: var(--tag-bg); transform: scale(1.06); }
+.speak-btn:active { transform: scale(0.93); }
+.speak-btn svg { width: 14px; height: 14px; }
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin-bottom: 26px;
+  transition: background 0.35s ease;
+}
+
+.section { margin-bottom: 22px; }
+.section:last-child { margin-bottom: 0; }
+
+.section-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 7px;
+  transition: color 0.35s ease;
+}
+.section-body {
+  font-size: 15.5px;
+  line-height: 1.72;
+  color: var(--text-primary);
+  transition: color 0.35s ease;
+}
+.origin-body {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  border-left: 2px solid var(--border-hover);
+  padding-left: 14px;
+  transition: color 0.35s ease, border-color 0.35s ease;
+}
+
+/* ── Navigation ── */
+.nav {
+  width: 100%;
+  max-width: 600px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24px;
+  gap: 16px;
+}
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 22px;
+  height: 44px;
+  border-radius: 12px;
+  border: none;
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s, opacity 0.2s, color 0.35s ease;
+  font-family: inherit;
+  letter-spacing: 0.01em;
+}
+.nav-btn:hover:not(:disabled) { background: var(--btn-hover); }
+.nav-btn:active:not(:disabled) { transform: scale(0.97); }
+.nav-btn:disabled { opacity: 0.2; cursor: default; }
+.nav-btn svg { width: 16px; height: 16px; }
+
+/* ── Dot nav ── */
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  max-width: 320px;
+}
+.dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--border-hover);
+  cursor: pointer;
+  border: none;
+  padding: 0;
+  transition: background 0.2s, transform 0.2s;
+}
+.dot.seen   { background: var(--text-muted); }
+.dot.active { background: var(--text-primary); transform: scale(1.5); }
+
+/* ── Keyboard hint ── */
+.kbd-hint {
+  margin-top: 18px;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+  transition: color 0.35s ease;
+}
+kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid var(--border-hover);
+  border-radius: 4px;
+  font-size: 11px;
+  font-family: inherit;
+  color: var(--text-muted);
+  background: var(--tag-bg);
+}
+
+/* ── Mobile ── */
+@media (max-width: 520px) {
+  .card { padding: 30px 22px 28px; border-radius: 16px; }
+  .nav-btn { padding: 0 16px; height: 42px; font-size: 13px; }
+  .kbd-hint { display: none; }
+  .marquee-item { font-size: 18px; padding-right: 36px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Curtain overlay -->
+<div id="curtain" aria-hidden="true"></div>
+
+<!-- Top bar with centered hanging toggle -->
+<div id="topbar">
+  <span class="bar-title">Vocab</span>
+  <div style="position:relative;flex:1;display:flex;justify-content:center;">
+    <button id="themeBtn" aria-label="Toggle dark mode" title="Toggle theme">
+      <!-- Moon icon (shown in light mode) -->
+      <svg id="moonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+      <!-- Sun icon (shown in dark mode) -->
+      <svg id="sunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+        <circle cx="12" cy="12" r="4"/>
+        <line x1="12" y1="1" x2="12" y2="3"/>
+        <line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/>
+        <line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+    </button>
+  </div>
+  <span style="font-size:12px;color:rgba(255,255,255,0.45);font-variant-numeric:tabular-nums;" id="barCounter">1 / 23</span>
+</div>
+
+<!-- Perspective Marquee -->
+<div id="marquee-wrap">
+  <div id="marquee-inner">
+    <div id="marquee-track"></div>
+  </div>
+  <div class="marquee-fade-l"></div>
+  <div class="marquee-fade-r"></div>
+</div>
+
+<!-- Main content -->
+<div id="main">
+  <div class="progress-row">
+    <span class="progress-label">Progress</span>
+    <span class="progress-counter" id="counter">1 of 23</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progress" style="width:4.35%"></div>
+  </div>
+
+  <div class="card" id="card">
+    <span class="word-tag" id="tag">Word 1</span>
+    <div class="word-title" id="title"></div>
+    <div class="pronunciation-row">
+      <span class="phonetic scramble-phonetic" id="phonetic"></span>
+      <button class="speak-btn" id="speakBtn" aria-label="Hear pronunciation" title="Play pronunciation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        </svg>
+      </button>
+    </div>
+    <div class="divider"></div>
+    <div class="section">
+      <div class="section-label">Meaning</div>
+      <div class="section-body" id="meaning"></div>
+    </div>
+    <div class="section">
+      <div class="section-label">Origin</div>
+      <div class="origin-body" id="origin"></div>
+    </div>
+  </div>
+
+  <nav class="nav" aria-label="Word navigation">
+    <button class="nav-btn" id="prevBtn" aria-label="Previous word">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"/>
+        <polyline points="12 19 5 12 12 5"/>
+      </svg>
+      Previous
+    </button>
+    <div class="dots" id="dots" role="list"></div>
+    <button class="nav-btn" id="nextBtn" aria-label="Next word">
+      Next
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="5" y1="12" x2="19" y2="12"/>
+        <polyline points="12 5 19 12 12 19"/>
+      </svg>
+    </button>
+  </nav>
+
+  <p class="kbd-hint">Use <kbd>←</kbd> <kbd>→</kbd> arrow keys to navigate</p>
+</div>
+
+<script>
+// ── Word data ─────────────────────────────────────────────────────────────────
+const words = [
+  { word:"Taoist Robe", phonetic:"/ DOW-ist rohb /", meaning:"A long, flowing garment worn by practitioners of Taoism — a Chinese philosophy and religion that values living in harmony with nature. The robe is typically white or grey and worn during ceremonies or meditation.", origin:"From 'Tao' (道), meaning 'the Way' in Chinese. Taoism developed around the 6th century BCE, attributed to the philosopher Laozi. 'Robe' comes from Old French." },
+  { word:"Incense", phonetic:"/ IN-sense /", meaning:"A substance — usually a stick, cone, or resin — that releases fragrant smoke when burned. Used in religious rituals, meditation, and to fill a space with a pleasing scent.", origin:"From Latin 'incensum', meaning 'something set on fire'. Burning aromatic substances in sacred ceremonies dates back thousands of years across Asian, African, and European cultures." },
+  { word:"Strummed", phonetic:"/ STRUMD /", meaning:"Played a stringed instrument — like a guitar or lute — by sweeping the fingers or a pick across the strings in one flowing motion, creating a chord or rhythmic sound.", origin:"From 'strum', first recorded in English in the 1700s. Likely imitative — the word sounds like the action it describes, mimicking the swishing sound of fingers across strings." },
+  { word:"Lute", phonetic:"/ LOOT /", meaning:"An ancient pear-shaped stringed instrument with a long neck, played by plucking its strings. It was enormously popular in Europe during the Renaissance and Middle Ages, often used in royal courts.", origin:"From Arabic 'al-ʿūd' (العود), literally meaning 'the wood'. Brought into medieval Europe through Moorish Spain — one of the many gifts Arabic culture gave to Western music." },
+  { word:"Phalanx", phonetic:"/ FAY-langks /", meaning:"A tightly packed formation of people or things moving together as one solid unit. Originally a military tactic: soldiers locked their shields together and moved in perfect unison — nearly unbreakable.", origin:"From ancient Greek 'phálanx' (φάλαγξ). Made famous by the armies of Philip II of Macedon and Alexander the Great in the 4th century BCE. Now used for any dense, united group." },
+  { word:"Potentate", phonetic:"/ POH-ten-tayt /", meaning:"A ruler or leader with enormous power — typically a monarch, emperor, or dictator who governs with supreme authority and faces little resistance. The word suggests grandeur mixed with absolute control.", origin:"From Latin 'potentatus' (power, dominion), rooted in 'potens' meaning 'powerful'. Related to 'potential' and 'potent'. Used in English since the 1300s to describe mighty rulers." },
+  { word:"Concierge", phonetic:"/ kon-see-AIRZH /", meaning:"A hotel employee who helps guests with special requests — booking restaurants, arranging transport, finding tickets, giving local tips. More broadly, any dedicated personal assistant or help service.", origin:"From French, originally meaning 'doorkeeper' or 'building caretaker'. Traced back to Old French and possibly Latin 'conservus' (fellow slave). The role evolved into a luxury hospitality profession." },
+  { word:"Bosphorus Air", phonetic:"/ BOS-for-us AIR /", meaning:"The atmosphere and feeling unique to the Bosphorus Strait in Istanbul — the narrow waterway where Europe meets Asia. It evokes sea breezes, ancient history, and the meeting of two worlds.", origin:"From Greek 'Bosporos', meaning 'cattle crossing'. Greek mythology says Zeus transformed Io into a cow and she swam across here. Istanbul (formerly Constantinople) straddles this strategic strait." },
+  { word:"Dawdling", phonetic:"/ DAW-dling /", meaning:"Moving or acting very slowly — wasting time, lingering, or taking far longer than necessary when you really should be getting on with things. A dawdler stops to look at everything along the way.", origin:"From 'dawdle', recorded in English since the mid-1600s. Possibly from dialect word 'daddle' — to walk unsteadily, like a toddler. Some link it to 'doodle', suggesting aimless, wandering behaviour." },
+  { word:"Haseki Sultan", phonetic:"/ hah-SEH-kee sul-TAHN /", meaning:"The title given to the chief consort — the favourite wife — of an Ottoman sultan. She was one of the most powerful women in the empire, wielding real political influence behind the palace walls.", origin:"Ottoman Turkish: 'haseki' means 'favourite' or 'specially chosen'. The most celebrated was Hürrem Sultan (Roxelana in the West), wife of Suleiman the Magnificent in the 1520s — legendary for her power." },
+  { word:"Lunatic", phonetic:"/ LOO-nuh-tik /", meaning:"Someone behaving in a wild, irrational, or extremely foolish manner. Historically it literally described a person whose madness was believed to be caused or worsened by the full moon.", origin:"From Latin 'luna' (moon). Ancient Romans believed the full moon triggered madness and erratic behaviour. Still used today, informally, for anyone acting outrageously." },
+  { word:"Eminent", phonetic:"/ EM-ih-nent /", meaning:"Famous, widely respected, and standing clearly above others in a particular field. An eminent person has earned a reputation through genuine achievement, expertise, or moral standing.", origin:"From Latin 'eminens', meaning 'standing out' or 'projecting above the rest'. From the verb 'eminere' — to stand out, to rise above. Used in English since the 1400s." },
+  { word:"Eunuchs", phonetic:"/ YOO-nucks /", meaning:"Men who have been castrated, historically employed in roles of trust at imperial courts — guarding royal harems or serving rulers — precisely because they could not father children or start rival dynasties.", origin:"From Greek 'eunoukhos' — literally 'bed guardian'. From 'eune' (bed) + 'ekhein' (to keep). Common in ancient China, Byzantium, Persia, and the Ottoman Empire. Many held significant power despite their status." },
+  { word:"Conceived", phonetic:"/ kon-SEEVD /", meaning:"Either (1) formed an idea or plan mentally — 'she conceived of a bold strategy', or (2) became pregnant — 'a child was conceived'. Both meanings involve something entirely new coming into existence.", origin:"From Latin 'concipere' — to take in, to become pregnant, or to form a thought. Built from 'com-' (together) + 'capere' (to take or seize). In English since the 1300s." },
+  { word:"Benevolence", phonetic:"/ beh-NEV-oh-lence /", meaning:"The quality of being genuinely kind, generous, and caring toward others — actively wanting good things for people and showing it through helpful, charitable actions.", origin:"From Latin 'benevolentia' — from 'bene' (well) + 'velle' (to wish). Literally 'wishing good things for others'. A central virtue in many philosophical and religious traditions." },
+  { word:"Arbitrarily", phonetic:"/ ar-bih-TRAIR-ih-lee /", meaning:"Done randomly, without a clear rule, reason, or fair process — based on personal whim or chance rather than logic or justice. An arbitrary decision feels unfair because it has no consistent principle behind it.", origin:"From Latin 'arbitrarius' — dependent on the will of an arbiter (judge or referee). Over time it shifted from meaning 'left to a judge's discretion' to implying random, unreasoned choice." },
+  { word:"Coveted", phonetic:"/ KUV-ih-tid /", meaning:"Deeply and intensely desired — especially something rare, prestigious, or belonging to someone else. To covet something is to want it with a longing that may shade into envy.", origin:"From Old French 'coveitier', from Latin 'cupiditas' (intense desire) — the same root as Cupid, the Roman god of desire. Coveting is forbidden in the Biblical Ten Commandments." },
+  { word:"Crimea", phonetic:"/ kry-MEE-uh /", meaning:"A peninsula on the northern coast of the Black Sea — strategically fought over by Ottomans, Russians, British, and others. Famous for the Crimean War (1853–56) and disputed between Ukraine and Russia in modern times.", origin:"Name likely from the Crimean Tatar word 'Qırım'. Florence Nightingale established modern nursing here during the Crimean War. Its ports make it one of history's most contested territories." },
+  { word:"Impudent", phonetic:"/ IM-pyoo-dent /", meaning:"Rude and boldly disrespectful — especially toward someone in authority — without any apparent shame or apology. An impudent person says cheeky, insolent things and doesn't care how it looks.", origin:"From Latin 'impudens' — built from 'im-' (not) + 'pudens' (feeling shame). Literally 'without shame'. The same root gives us 'impudence'. Used in English since the 1300s." },
+  { word:"Gullible", phonetic:"/ GUL-ih-bul /", meaning:"Far too easily fooled or deceived — someone who believes almost anything they are told without questioning it. A gullible person is an easy target for tricksters, scammers, and liars.", origin:"From 'gull', an old English word meaning to cheat or trick. Possibly related to the seagull, historically seen as a greedy, easily-lured bird. 'Gullible' entered common use in the early 1800s." },
+  { word:"Insolence", phonetic:"/ IN-soh-lence /", meaning:"Boldly rude and disrespectful behaviour — especially toward someone in authority. Stronger than mere cheekiness; insolence implies contempt, an air of 'I don't care who you are or what you think'.", origin:"From Latin 'insolentia' — unusual or arrogant behaviour. From 'insolens': 'in-' (not) + 'solens' (accustomed). Literally acting in a way that is not customary — going beyond accepted bounds of respect." },
+  { word:"Consort", phonetic:"/ KON-sort (n.) · kon-SORT (v.) /", meaning:"As a noun: the spouse or official partner of a ruling monarch — e.g. 'Prince Consort'. As a verb: to spend time regularly with someone — often used with a hint of disapproval ('consorting with criminals').", origin:"From Latin 'consors' — one who shares the same fate or lot. Built from 'com-' (with) + 'sors' (fate, lot). In English since the 1500s." },
+  { word:"Dissension", phonetic:"/ dih-SEN-shun /", meaning:"Strong disagreement and ongoing conflict within a group — when members argue bitterly and cannot reach agreement. Dissension comes from within and can fracture even the most united organisation.", origin:"From Latin 'dissensio' — disagreement. From 'dissentire': 'dis-' (apart) + 'sentire' (to feel or think). When people in a group are 'feeling apart' from each other, there is dissension." }
+];
+
+// ── Marquee setup ─────────────────────────────────────────────────────────────
+(function buildMarquee() {
+  const items = words.map(w => w.word);
+  const track = document.getElementById('marquee-track');
+  // Repeat 4x for seamless loop
+  const set = [...items, ...items, ...items, ...items];
+  set.forEach(w => {
+    const span = document.createElement('span');
+    span.className = 'marquee-item';
+    span.textContent = w;
+    track.appendChild(span);
+  });
+})();
+
+// ── Theme toggle (Curtain) ─────────────────────────────────────────────────────
+let isDark = false;
+const curtain = document.getElementById('curtain');
+const themeBtn = document.getElementById('themeBtn');
+const moonIcon = document.getElementById('moonIcon');
+const sunIcon = document.getElementById('sunIcon');
+let curtainBusy = false;
+
+themeBtn.addEventListener('click', () => {
+  if (curtainBusy) return;
+  curtainBusy = true;
+
+  const next = !isDark;
+
+  // Update curtain color to target background
+  curtain.style.background = next ? '#0e0e0e' : '#f3ede1';
+  curtain.className = 'falling';
+
+  setTimeout(() => {
+    // Switch theme at halfway point
+    isDark = next;
+    document.body.classList.toggle('dark', isDark);
+    moonIcon.style.display = isDark ? 'none' : '';
+    sunIcon.style.display  = isDark ? '' : 'none';
+    // Update bar counter color
+    document.getElementById('barCounter').style.color = isDark
+      ? 'rgba(0,0,0,0.4)' : 'rgba(255,255,255,0.45)';
+
+    curtain.className = 'rising';
+    setTimeout(() => {
+      curtain.className = '';
+      curtainBusy = false;
+    }, 560);
+  }, 550);
+});
+
+// ── Text Scramble ─────────────────────────────────────────────────────────────
+function scrambleText(el, finalText, duration = 700, speed = 38) {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&';
+  const steps = Math.floor(duration / speed);
+  let step = 0;
+  clearInterval(el._scrambleInterval);
+  el._scrambleInterval = setInterval(() => {
+    const progress = step / steps;
+    let out = '';
+    for (let i = 0; i < finalText.length; i++) {
+      if (finalText[i] === ' ' || finalText[i] === '/') {
+        out += finalText[i];
+      } else if (progress * finalText.length > i) {
+        out += finalText[i];
+      } else {
+        out += chars[Math.floor(Math.random() * chars.length)];
+      }
+    }
+    el.textContent = out;
+    step++;
+    if (step > steps) {
+      clearInterval(el._scrambleInterval);
+      el.textContent = finalText;
+    }
+  }, speed);
+}
+
+// ── Wave title ────────────────────────────────────────────────────────────────
+function buildWaveTitle(word) {
+  const el = document.getElementById('title');
+  el.innerHTML = word.split('').map((ch, i) =>
+    `<span class="wl" style="animation-delay:${i * 36}ms">${ch === ' ' ? '&nbsp;' : ch}</span>`
+  ).join('');
+  el.classList.remove('waving');
+  // Trigger reflow so animation restarts on re-render
+  void el.offsetWidth;
+
+  el.onmouseenter = () => {
+    el.classList.add('waving');
+    el.addEventListener('animationend', () => el.classList.remove('waving'), { once: true });
+  };
+}
+
+// ── Core state ────────────────────────────────────────────────────────────────
+let current = 0;
+const seen = new Set([0]);
+
+function render() {
+  const w = words[current];
+  const total = words.length;
+
+  // Progress
+  document.getElementById('counter').textContent = `${current + 1} of ${total}`;
+  document.getElementById('barCounter').textContent = `${current + 1} / ${total}`;
+  document.getElementById('progress').style.width = `${((current + 1) / total) * 100}%`;
+  document.getElementById('tag').textContent = `Word ${current + 1}`;
+
+  // Wave title
+  buildWaveTitle(w.word);
+
+  // Scramble phonetic
+  const phonEl = document.getElementById('phonetic');
+  scrambleText(phonEl, w.phonetic, 600, 32);
+
+  // Content
+  document.getElementById('meaning').textContent = w.meaning;
+  document.getElementById('origin').textContent  = w.origin;
+
+  // Nav buttons
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').disabled = current === total - 1;
+
+  // Dots
+  const dotsEl = document.getElementById('dots');
+  dotsEl.innerHTML = '';
+  words.forEach((_, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'dot' + (i === current ? ' active' : seen.has(i) ? ' seen' : '');
+    btn.setAttribute('role', 'listitem');
+    btn.setAttribute('aria-label', `Go to ${words[i].word}`);
+    btn.title = words[i].word;
+    btn.addEventListener('click', () => goto(i));
+    dotsEl.appendChild(btn);
+  });
+
+  // Animate card
+  const card = document.getElementById('card');
+  card.classList.remove('card-anim');
+  void card.offsetWidth;
+  card.classList.add('card-anim');
+}
+
+function goto(i) {
+  current = i;
+  seen.add(i);
+  render();
+}
+
+document.getElementById('prevBtn').addEventListener('click', () => { if (current > 0) goto(current - 1); });
+document.getElementById('nextBtn').addEventListener('click', () => { if (current < words.length - 1) goto(current + 1); });
+
+document.getElementById('speakBtn').addEventListener('click', () => {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(words[current].word);
+    u.rate = 0.82; u.lang = 'en-US';
+    window.speechSynthesis.speak(u);
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' && current < words.length - 1) goto(current + 1);
+  if (e.key === 'ArrowLeft'  && current > 0)               goto(current - 1);
+});
+
+render();
+</script>
+</body>
+</html>
